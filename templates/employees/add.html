@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Page Header -->
+        <div class="d-flex align-items-center mb-4">
+            <a href="{{ url_for('home.home') }}" class="btn btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h2 class="mb-0 fw-bold">
+                    <i class="bi bi-person-plus text-primary me-2"></i>Add New Employee
+                </h2>
+                <p class="text-muted mb-0 mt-1">Fill in the details to register a new employee.</p>
+            </div>
+        </div>
+
+        <!-- Add Employee Form -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('employees.add_employee_page') }}" id="addEmployeeForm"
+                    novalidate>
+                    <!-- Personal Information -->
+                    <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
+                        <i class="bi bi-person me-2"></i>Personal Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-medium">Full Name <span
+                                    class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="name" name="name"
+                                    placeholder="e.g. John Doe" required minlength="2" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-medium">Email Address <span
+                                    class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email"
+                                    placeholder="e.g. john@company.com" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-medium">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                    placeholder="e.g. +91 9876543210" pattern="^\+?[\d\s]{7,20}$"
+                                    oninput="this.value = this.value.replace(/[^0-9+\s]/g, '')"
+                                    title="Phone number must contain only digits, spaces, and optional leading +. Length 7-20.">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="address" class="form-label fw-medium">Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" class="form-control" id="address" name="address"
+                                    placeholder="e.g. HSR Layout, Bangalore" maxlength="255">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Details -->
+                    <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
+                        <i class="bi bi-briefcase me-2"></i>Job Details
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="designation" class="form-label fw-medium">Designation <span
+                                    class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-award"></i></span>
+                                <input type="text" class="form-control" id="designation" name="designation"
+                                    placeholder="e.g. Software Engineer" required maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="department" class="form-label fw-medium">Department <span
+                                    class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                <select class="form-select" id="department" name="department" required>
+                                    <option value="" disabled selected>Select Department</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Human Resources">Human Resources</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Operations">Operations</option>
+                                    <option value="Design">Design</option>
+                                    <option value="Product">Product</option>
+                                    <option value="Customer Support">Customer Support</option>
+                                    <option value="Legal">Legal</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="date_of_joining" class="form-label fw-medium">Date of Joining</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                <input type="date" class="form-control" id="date_of_joining" name="date_of_joining">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="salary" class="form-label fw-medium">Monthly Salary (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+                                <input type="number" class="form-control" id="salary" name="salary"
+                                    placeholder="e.g. 50000" min="0" step="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+                        <a href="{{ url_for('home.home') }}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-2"></i>Add Employee
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /**
+     * Client-side form validation for the Add Employee form.
+     *
+     * Validates required fields and email format before submission.
+     * Uses Bootstrap's built-in validation styles.
+     *
+     * Time Complexity: O(1) - Fixed number of fields to validate.
+     * Space Complexity: O(1) - No additional data structures.
+     */
+    document.getElementById('addEmployeeForm').addEventListener('submit', function (event) {
+        const form = event.target;
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+</script>
+{% endblock %}

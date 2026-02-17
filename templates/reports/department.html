@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Department Report{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('home.home') }}" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="mb-0 fw-bold">
+            <i class="bi bi-bar-chart text-primary me-2"></i>Department Reports
+        </h2>
+        <p class="text-muted mb-0 mt-1">Overview of employee distribution and attendance across departments.</p>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center p-3">
+                <div class="stat-icon-sm bg-primary-subtle text-primary mb-2">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h4 class="fw-bold text-primary mb-0">{{ total_departments }}</h4>
+                <small class="text-muted">Departments</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center p-3">
+                <div class="stat-icon-sm bg-success-subtle text-success mb-2">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h4 class="fw-bold text-success mb-0">{{ total_employees }}</h4>
+                <small class="text-muted">Total Employees</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center p-3">
+                <div class="stat-icon-sm bg-info-subtle text-info mb-2">
+                    <i class="bi bi-check2-all"></i>
+                </div>
+                <h4 class="fw-bold text-info mb-0">{{ attendance_summary.get('Present', 0) }}</h4>
+                <small class="text-muted">Present Records</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center p-3">
+                <div class="stat-icon-sm bg-danger-subtle text-danger mb-2">
+                    <i class="bi bi-x-lg"></i>
+                </div>
+                <h4 class="fw-bold text-danger mb-0">{{ attendance_summary.get('Absent', 0) }}</h4>
+                <small class="text-muted">Absent Records</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if departments %}
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Bar Chart -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>Employees by Department
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <canvas id="barChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doughnut Chart -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>Department Distribution
+                </h5>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                <canvas id="doughnutChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Details Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-table text-primary me-2"></i>Department-wise Summary
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Department</th>
+                        <th class="text-center">Total Employees</th>
+                        <th class="text-center">Active Employees</th>
+                        <th class="text-center">Avg. Salary (₹)</th>
+                        <th class="text-center">Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in departments %}
+                    <tr>
+                        <td class="ps-4 text-muted">{{ loop.index }}</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">
+                                <i class="bi bi-building me-1"></i>{{ dept.department }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-bold">{{ dept.total_employees }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="text-success fw-medium">{{ dept.active_employees }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if dept.avg_salary %}
+                            ₹{{ "{:,.0f}".format(dept.avg_salary) }}
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% set pct = (dept.total_employees / total_employees * 100) | round(1) %}
+                            <div class="d-flex align-items-center justify-content-center">
+                                <div class="progress flex-grow-1 me-2" style="max-width: 100px; height: 6px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ pct }}%"></div>
+                                </div>
+                                <small class="fw-medium">{{ pct }}%</small>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr class="fw-bold">
+                        <td class="ps-4"></td>
+                        <td>Total</td>
+                        <td class="text-center">{{ total_employees }}</td>
+                        <td class="text-center text-success">
+                            {{ departments | sum(attribute='active_employees') }}
+                        </td>
+                        <td class="text-center">
+                            {% set total_avg = departments | sum(attribute='avg_salary') / departments|length %}
+                            ₹{{ "{:,.0f}".format(total_avg) }}
+                        </td>
+                        <td class="text-center">100%</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
+        <p class="text-muted mt-3 mb-1 fs-5">No data to display</p>
+        <p class="text-muted mb-3">Add employees to generate department reports.</p>
+        <a href="{{ url_for('employees.add_employee_page') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Add Employee
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if departments %}
+<script>
+    /**
+     * Initialize Chart.js charts for department reports.
+     *
+     * Creates a bar chart showing total vs active employees per department,
+     * and a doughnut chart showing the distribution of employees.
+     *
+     * Time Complexity: O(d) where d is the number of departments.
+     * Space Complexity: O(d) for chart data arrays.
+     */
+
+    // Color palette for charts
+    const colors = [
+        '#4361ee', '#3a0ca3', '#7209b7', '#f72585', '#4cc9f0',
+        '#06d6a0', '#ffd166', '#ef476f', '#118ab2', '#073b4c',
+        '#8338ec', '#ff6b6b'
+    ];
+
+    const labels = {{ labels | tojson }};
+    const counts = {{ counts | tojson }};
+    const activeCounts = {{ active_counts | tojson }};
+
+    // Bar Chart - Employees by Department
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Total Employees',
+                    data: counts,
+                    backgroundColor: colors.slice(0, labels.length).map(c => c + '99'),
+                    borderColor: colors.slice(0, labels.length),
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    barPercentage: 0.7,
+                },
+                {
+                    label: 'Active Employees',
+                    data: activeCounts,
+                    backgroundColor: '#06d6a066',
+                    borderColor: '#06d6a0',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    barPercentage: 0.7,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { font: { family: 'Inter', size: 13 } }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        font: { family: 'Inter' }
+                    },
+                    grid: { color: '#f0f0f0' }
+                },
+                x: {
+                    ticks: { font: { family: 'Inter' } },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Doughnut Chart - Department Distribution
+    const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+    new Chart(doughnutCtx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: colors.slice(0, labels.length),
+                borderWidth: 3,
+                borderColor: '#fff',
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true,
+                        font: { family: 'Inter', size: 12 }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

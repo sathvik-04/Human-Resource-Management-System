@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center mb-5">
+    <div class="hero-content">
+        <h1 class="display-5 fw-bold text-gradient mb-3">
+            <i class="bi bi-people-fill me-2"></i>Human Resource Management System
+        </h1>
+        <p class="lead text-muted mb-4">
+            Manage your workforce efficiently — track employees, monitor attendance, and generate insightful reports.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('employees.add_employee_page') }}" class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-person-plus me-2"></i>Add Employee
+            </a>
+            <a href="{{ url_for('reports.department_report') }}" class="btn btn-outline-primary btn-lg px-4">
+                <i class="bi bi-bar-chart me-2"></i>View Reports
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="stat-icon bg-primary-subtle text-primary mb-3">
+                    <i class="bi bi-people fs-3"></i>
+                </div>
+                <h3 class="fw-bold text-primary mb-1">{{ total_employees }}</h3>
+                <p class="text-muted mb-0">Total Employees</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="stat-icon bg-success-subtle text-success mb-3">
+                    <i class="bi bi-person-check fs-3"></i>
+                </div>
+                <h3 class="fw-bold text-success mb-1">{{ active_employees }}</h3>
+                <p class="text-muted mb-0">Active Employees</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="stat-icon bg-warning-subtle text-warning mb-3">
+                    <i class="bi bi-person-dash fs-3"></i>
+                </div>
+                <h3 class="fw-bold text-warning mb-1">{{ total_employees - active_employees }}</h3>
+                <p class="text-muted mb-0">Inactive Employees</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Employee List Section -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-list-ul me-2 text-primary"></i>Employee Directory
+        </h5>
+        <!-- Search Bar -->
+        <div class="d-flex gap-2">
+            <div class="input-group" style="max-width: 300px;">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" class="form-control border-start-0 bg-light"
+                    placeholder="Search employees..." oninput="performSearch()">
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if employees %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="employeeTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Designation</th>
+                        <th>Department</th>
+                        <th>Date of Joining</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr class="employee-row">
+                        <td class="ps-4 text-muted">{{ loop.index }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-2">
+                                    {{ emp.name[0].upper() }}
+                                </div>
+                                <strong>{{ emp.name }}</strong>
+                            </div>
+                        </td>
+                        <td><span class="text-muted">{{ emp.email }}</span></td>
+                        <td>{{ emp.designation }}</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill">
+                                {{ emp.department }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if emp.date_of_joining %}
+                            {{ emp.date_of_joining.strftime('%d %b %Y') }}
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if emp.is_active %}
+                            <span class="badge bg-success-subtle text-success rounded-pill">
+                                <i class="bi bi-check-circle me-1"></i>Active
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">
+                                <i class="bi bi-x-circle me-1"></i>Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('employees.employee_detail', employee_id=emp.id) }}"
+                                class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3 mb-1 fs-5">No employees found</p>
+            <p class="text-muted mb-3">Get started by adding your first employee.</p>
+            <a href="{{ url_for('employees.add_employee_page') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-2"></i>Add Employee
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /**
+     * Filter employees in the table based on search input.
+     *
+     * Searches through employee name, email, designation, and department
+     * columns for matching text.
+     *
+     * Time Complexity: O(n * m) where n = number of rows, m = number of cells per row.
+     * Space Complexity: O(1) - In-place filtering using display property.
+     */
+    /**
+     * Debounce function to limit the rate of execution.
+     * 
+     * @param {Function} func - The function to debounce.
+     * @param {number} wait - The delay in milliseconds.
+     * @return {Function} - The debounced function.
+     */
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    /**
+     * Filter employees in the table based on search input.
+     *
+     * Searches through employee name, email, designation, and department
+     * columns for matching text.
+     *
+     * Time Complexity: O(n * m) where n = number of rows, m = number of cells per row.
+     * Space Complexity: O(1) - In-place filtering using display property.
+     */
+    function filterEmployees() {
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('#employeeTable tbody .employee-row');
+
+        rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchValue) ? '' : 'none';
+        });
+    }
+
+    // Create a debounced version of the filter function (300ms delay)
+    // This improves performance by waiting for the user to stop typing
+    const performSearch = debounce(filterEmployees, 300);
+</script>
+{% endblock %}
